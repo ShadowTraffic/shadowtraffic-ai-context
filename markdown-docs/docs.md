@@ -3961,6 +3961,16 @@ See [the full library](/video-guides.mdx).
 You can subscribe to this changelog through [the RSS feed](https://docs.shadowtraffic.io/rss.xml) (external).
 
 ## What's new
+###  2.5.2
+
+Mon Nov 30 14:55:44 PST 2026
+
+### Changes
+
+- ⚡ **Improved**: Adds `sampleMs` and `sampleDirection` to [Profiler](/profiler). This allows connections to be sampled for data in, say, the last 24 hours.
+
+---
+
 ###  2.5.1
 
 Tue Nov 24 09:12:32 PST 2026
@@ -10116,6 +10126,18 @@ With that, the Profiler will boot up and use everything it can to learn what the
 
 Profiling is currently only supported for certain connections. For programmatic usage, it's recommended to invoke profiling with the `--quiet` flag to elide ShadowTraffic's logging output.
 
+### Supported parameters
+
+The top-level `profiler` block takes the following parameters:
+
+- `sampleCount`: the maximum amount of events to be profiled
+- `sampleMs`: the window of time for events to be profiled (only supported by certain systems)
+- `sampleDirection`: whether to sample from the `oldest` or `newest` messages available. Defaults to `oldest`.
+
+All of these parameters may be overridden on a case-by-case basis for each connection. See below for each connection type.
+
+Additionally, when both `sampleCount` and `sampleMs` are provided, profiling will terminate when either condition is met.
+
 ## Examples
 
 ### Profiling Kafka
@@ -10133,7 +10155,7 @@ To profile those topics, you need only [two required parameters](/connections/ka
 
 For topics linked to Schema Registry, the Profiler assumes a default [TopicNameStrategy](https://docs.confluent.io/platform/current/schema-registry/fundamentals/serdes-develop/index.html#subject-name-strategy-overview) naming convention, though both the key and value subjects can be overridden. Additionally, deserializers for topics linked to Schema Registry will be automatically discovered, so there's no need to supply them in the `consumerConfigs` block.
 
-You can also override the maximum number of events that will be sampled in each topic. Each topic's data is read from earliest to latest.
+You can also override the maximum number of events or window of time that will be sampled in each topic. The default sample direction is `oldest` (earlier offsets), as opposed to `newest` (latest offsets).
 
 Lastly, each element of the `topics` array can take an optional `consumerConfigs`, which will override any parameters in the parent attribute above. This is useful when ShadowTraffic can't automatically discover the deserializers needed to read your data (as in the case of plain JSON).
 
@@ -37142,19 +37164,19 @@ Some Datafaker expressions are functions that take parameters. When there's a fi
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2023-11-07 22:11:26.049729372",
+    "value": "2023-11-13 22:11:26.049729372",
     "key": null
   },
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2024-09-02 11:12:10.129453623",
+    "value": "2024-09-08 11:12:10.129453623",
     "key": null
   },
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2023-03-18 01:53:18.739637591",
+    "value": "2023-03-24 01:53:18.739637591",
     "key": null
   }
 ]
