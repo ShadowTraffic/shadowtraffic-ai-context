@@ -3961,6 +3961,18 @@ See [the full library](/video-guides.mdx).
 You can subscribe to this changelog through [the RSS feed](https://docs.shadowtraffic.io/rss.xml) (external).
 
 ## What's new
+###  2.5.3
+
+Wed Dec  2 14:40:01 PST 2026
+
+### Changes
+
+- ⚡ **Improved**: [Profiler](/profiler) avoids emitting [`constant`](/functions/constant) values and zero [`weightedOneOf`](/functions/weightedOneOf) choices, reducing output size.
+- ⚡ **Improved**: Profiler correctly emits functions and serializers for non-schema, scalar values.
+- ⚡ **Improved**: Profiler directly emits low-cardinality values as a [`weightedOneOf`](/functions/weightedOneOf), rather than generating brand new values. This behavior is controllable by setting `cardinalityThreshold` to a higher or lower value (defaults to `10`).
+
+---
+
 ###  2.5.2
 
 Mon Nov 30 14:55:44 PST 2026
@@ -10131,8 +10143,11 @@ Profiling is currently only supported for certain connections. For programmatic 
 The top-level `profiler` block takes the following parameters:
 
 - `sampleCount`: the maximum amount of events to be profiled
-- `sampleMs`: the window of time for events to be profiled (only supported by certain systems)
+- `sampleMs`: the window of time for events to be profiled (only supported by certain systems).
+
 - `sampleDirection`: whether to sample from the `oldest` or `newest` messages available. Defaults to `oldest`.
+
+- `cardinalityThreshold`: how many unique values are seen before emitting a function, rather than simply retransmitting the data as an enumeration
 
 All of these parameters may be overridden on a case-by-case basis for each connection. See below for each connection type.
 
@@ -10142,11 +10157,12 @@ Additionally, when both `sampleCount` and `sampleMs` are provided, profiling wil
 
 ### Profiling Kafka
 
-Currently, ShadowTraffic will only profile topics that are:
+Currently, ShadowTraffic can profile topics that are:
 
 1. Serialized with Avro through Schema Registry
 2. Serialized with JSON Schema, also through Schema Registry
 3. Serialized with plain JSON
+4. Plain text, such as values written with Kafka's `StringSerializer`
 
 To profile those topics, you need only [two required parameters](/connections/kafka/#profiler-json-schema):
 
@@ -10155,9 +10171,9 @@ To profile those topics, you need only [two required parameters](/connections/ka
 
 For topics linked to Schema Registry, the Profiler assumes a default [TopicNameStrategy](https://docs.confluent.io/platform/current/schema-registry/fundamentals/serdes-develop/index.html#subject-name-strategy-overview) naming convention, though both the key and value subjects can be overridden. Additionally, deserializers for topics linked to Schema Registry will be automatically discovered, so there's no need to supply them in the `consumerConfigs` block.
 
-You can also override the maximum number of events or window of time that will be sampled in each topic. The default sample direction is `oldest` (earlier offsets), as opposed to `newest` (latest offsets).
+You can also override the maximum number of events or window of time that will be sampled in each topic. The default sample direction is `oldest` (earlier offsets), as opposed to `newest` (latest offsets). Note that when direction `newest` is paired with `sampleMs`, the window of time counts backwards from the wallclock of the machine ShadowTraffic runs on.
 
-Lastly, each element of the `topics` array can take an optional `consumerConfigs`, which will override any parameters in the parent attribute above. This is useful when ShadowTraffic can't automatically discover the deserializers needed to read your data (as in the case of plain JSON).
+Lastly, each element of the `topics` array can take an optional `consumerConfigs`, which will override any parameters in the parent attribute above. For topics without a Schema Registry subject, ShadowTraffic detects whether the data is JSON, plain text, or raw bytes, so you usually don't need to supply deserializers. Set them here when you want to read the data a specific way, such as binary numbers written with Kafka's `LongSerializer`, which would otherwise be profiled as raw bytes.
 
 An example `config.json` file demonstrating all that looks like:
 
@@ -37164,19 +37180,19 @@ Some Datafaker expressions are functions that take parameters. When there's a fi
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2023-11-13 22:11:26.049729372",
+    "value": "2023-11-15 22:11:26.049729372",
     "key": null
   },
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2024-09-08 11:12:10.129453623",
+    "value": "2024-09-10 11:12:10.129453623",
     "key": null
   },
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2023-03-24 01:53:18.739637591",
+    "value": "2023-03-26 01:53:18.739637591",
     "key": null
   }
 ]
