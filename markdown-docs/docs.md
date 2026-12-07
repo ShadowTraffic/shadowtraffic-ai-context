@@ -10140,18 +10140,15 @@ Profiling is currently only supported for certain connections. For programmatic 
 
 ### Supported parameters
 
-The top-level `profiler` block takes the following parameters:
+The top-level `profiler` block takes the following parameters. See their reference pages for more detail:
 
-- `sampleCount`: the maximum amount of events to be profiled
-- `sampleMs`: the window of time for events to be profiled (only supported by certain systems).
-
-- `sampleDirection`: whether to sample from the `oldest` or `newest` messages available. Defaults to `oldest`.
-
-- `cardinalityThreshold`: how many unique values are seen before emitting a function, rather than simply retransmitting the data as an enumeration
+- [`sampleCount`](/profiler/sampleCount)
+- [`sampleMs`](/profiler/sampleMs)
+- [`sampleDirection`](/profiler/sampleDirection)
+- [`cardinalityThreshold`](/profiler/cardinalityThreshold)
+- [`timestamps`](/profiler/timestamps)
 
 All of these parameters may be overridden on a case-by-case basis for each connection. See below for each connection type.
-
-Additionally, when both `sampleCount` and `sampleMs` are provided, profiling will terminate when either condition is met.
 
 ## Examples
 
@@ -10169,17 +10166,19 @@ To profile those topics, you need only [two required parameters](/connections/ka
 1. `consumerConfigs`: your broker endpoint, and optionally your Schema Registry endpoint
 2. `topics`: an array of topics to simulate
 
-For topics linked to Schema Registry, the Profiler assumes a default [TopicNameStrategy](https://docs.confluent.io/platform/current/schema-registry/fundamentals/serdes-develop/index.html#subject-name-strategy-overview) naming convention, though both the key and value subjects can be overridden. Additionally, deserializers for topics linked to Schema Registry will be automatically discovered, so there's no need to supply them in the `consumerConfigs` block.
-
-You can also override the maximum number of events or window of time that will be sampled in each topic. The default sample direction is `oldest` (earlier offsets), as opposed to `newest` (latest offsets). Note that when direction `newest` is paired with `sampleMs`, the window of time counts backwards from the wallclock of the machine ShadowTraffic runs on.
-
-Lastly, each element of the `topics` array can take an optional `consumerConfigs`, which will override any parameters in the parent attribute above. For topics without a Schema Registry subject, ShadowTraffic detects whether the data is JSON, plain text, or raw bytes, so you usually don't need to supply deserializers. Set them here when you want to read the data a specific way, such as binary numbers written with Kafka's `LongSerializer`, which would otherwise be profiled as raw bytes.
-
-An example `config.json` file demonstrating all that looks like:
+An example `config.json` looks like:
 
 ```json
 [Example Code - could not load data]
 ```
+
+Some nuances to be aware of:
+
+1. For topics linked to Schema Registry, the Profiler assumes a default [TopicNameStrategy](https://docs.confluent.io/platform/current/schema-registry/fundamentals/serdes-develop/index.html#subject-name-strategy-overview) naming convention, though both the key and value subjects can be overridden. Additionally, deserializers for topics linked to Schema Registry will be automatically discovered, so there's no need to supply them in the `consumerConfigs` block.
+
+2. You can override the maximum number of events or window of time that will be sampled in each topic. The default sample direction is `oldest` (earlier offsets), as opposed to `newest` (latest offsets). Note that when direction `newest` is paired with `sampleMs`, the window of time counts backwards from the wallclock of the machine ShadowTraffic runs on.
+
+3. Each element of the `topics` array can take an optional `consumerConfigs`, which will override any parameters in the parent attribute above. For topics without a Schema Registry subject, ShadowTraffic detects whether the data is JSON, plain text, or raw bytes, so you usually don't need to supply deserializers. Set them here when you want to read the data a specific way, such as binary numbers written with Kafka's `LongSerializer` that would otherwise be profiled as raw bytes.
 
 
 # quickstart.md
@@ -37180,19 +37179,19 @@ Some Datafaker expressions are functions that take parameters. When there's a fi
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2023-11-15 22:11:26.049729372",
+    "value": "2023-11-17 22:11:26.049729372",
     "key": null
   },
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2024-09-10 11:12:10.129453623",
+    "value": "2024-09-12 11:12:10.129453623",
     "key": null
   },
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2023-03-26 01:53:18.739637591",
+    "value": "2023-03-28 01:53:18.739637591",
     "key": null
   }
 ]
@@ -41049,6 +41048,323 @@ Use functions to dynamically choose the rate. In this example, every other minut
         "_gen"
       ]
     }
+  ]
+}
+```
+
+
+# profiler/cardinalityThreshold.md
+
+## Commentary
+
+[Badges]
+
+When [Profiler](/profiler) analyzes your data to create a representative ShadowTraffic configuration, it's primary objective is to figure out which randomization functions it should use to mimic your real data. For example, if your data contains a string that seems to be a UUID, Profiler will suggest simulating that data using the [`uuid`](/functions/uuid).
+
+Most of the time, this is exactly the behavior you want. But sometimes, your data may have very few distinct values (low cardinality), and it would make more sense for a simulation to simply choose among them. For example, imagine that string data actually represents a status code, and that there are only 6 possible status codes. In this case, it probably doesn't make sense for Profiler to suggest that it randomize the data with the [`string`](/functions/string) function, but instead choose among those 6 observed values.
+
+`cardinalityThreshold` controls the number of unique values that must be seen before Profiler will suggest using randomization functions rather than selecting among the observed values.
+
+This parameter defaults to `10`.
+
+## Examples
+
+### Setting the cardinality
+
+Set `cardinalityThreshold` at the top-level `profiler` key to set the threshold for all collections. You can also override the threshold at the collection level inside the connection.
+
+In this example, topic transactions will have a threshold of `20` unique values, and pings will have none. This means pings will always use randomization functions, regardless of the cardinality of the data.
+
+**Input:**
+```json
+{
+  "profiler": {
+    "cardinalityThreshold": 20
+  },
+  "connections": {
+    "kafka": {
+      "kind": "kafka",
+      "consumerConfigs": {
+        "bootstrap.servers": "localhost:9092",
+        "schema.registry.url": "http://localhost:8081"
+      },
+      "topics": [
+        {
+          "topic": "transactions"
+        },
+        {
+          "topic": "pings",
+          "cardinalityThreshold": 0
+        }
+      ]
+    }
+  }
+}
+```
+
+---
+
+## Specification
+
+### JSON schema
+
+```json
+{
+  "type": "integer",
+  "minimum": 0
+}
+```
+
+
+# profiler/sampleCount.md
+
+## Commentary
+
+[Badges]
+
+The maximum number of events to be profiled per collection, per source. Defaults to `1,000,000` if unset.
+
+If [`sampleMs`](/profiler/sampleMs) is also set, Profiler will stop analyzing the collection for whichever condition is satisfied first.
+
+## Examples
+
+### Setting the count
+
+Set `sampleCount` at the top-level `profiler` key to set the limit for all collections. You can also override the limit at the collection level inside the connection.
+
+In this example, the metrics topic will be profiled for at most `50000` events, and clicks for at most `1750000`.
+
+**Input:**
+```json
+{
+  "profiler": {
+    "sampleCount": 50000
+  },
+  "connections": {
+    "kafka": {
+      "kind": "kafka",
+      "consumerConfigs": {
+        "bootstrap.servers": "localhost:9092",
+        "schema.registry.url": "http://localhost:8081"
+      },
+      "topics": [
+        {
+          "topic": "metrics"
+        },
+        {
+          "topic": "clicks",
+          "sampleCount": 1750000
+        }
+      ]
+    }
+  }
+}
+```
+
+---
+
+## Specification
+
+### JSON schema
+
+```json
+{
+  "type": "integer",
+  "minimum": 1
+}
+```
+
+
+# profiler/sampleDirection.md
+
+## Commentary
+
+[Badges]
+
+Chooses whether profiling should run against the `oldest` data in each collection or the `newest`. Defaults to `oldest`.
+
+## Examples
+
+### Setting the direction
+
+Set `sampleDirection` at the top-level `profiler` key to set the direction for all collections. You can also override the direction at the collection level inside the connection.
+
+In this example, the users topic will be profiled for the oldest `1,000,000` events [sampleCount](/profiler/sampleCount)'s default), and purchases will be profiled for the most recent `20,000`.
+
+**Input:**
+```json
+{
+  "profiler": {
+    "sampleDirection": "oldest"
+  },
+  "connections": {
+    "kafka": {
+      "kind": "kafka",
+      "consumerConfigs": {
+        "bootstrap.servers": "localhost:9092",
+        "schema.registry.url": "http://localhost:8081"
+      },
+      "topics": [
+        {
+          "topic": "users"
+        },
+        {
+          "topic": "purchases",
+          "sampleDirection": "newest",
+          "sampleCount": 20000
+        }
+      ]
+    }
+  }
+}
+```
+
+---
+
+## Specification
+
+### JSON schema
+
+```json
+{
+  "type": "string",
+  "enum": [
+    "oldest",
+    "newest"
+  ]
+}
+```
+
+
+# profiler/sampleMs.md
+
+## Commentary
+
+[Badges]
+
+The window of time for which events may be profiled. This is useful if you want to profile, for instance, the last 24 hours of events on a Kafka, or maybe the first 7 days. If unset, this parameter has no effect and delegates to the (perhaps default) behavior of [`sampleCount`](/profiler/sampleCount).
+
+Importantly, time is judged from the perspective of the data itself. As an example, imagine you want to profile the last 3 days of data on a Kafka topic. Rather than judge the span of time as the current wallclock minus 3 days, ShadowTraffic looks at your data to find the latest message and subtracts 3 days from that. This makes it easier to profile windows of time in older, historically archived data.
+
+At this time, this parameter is only supported for [Kafka connections](/connections/kafka).
+
+If [`sampleCount`](/profiler/sampleCount) is also set, Profiler will stop analyzing the collection for whichever condition is satisfied first.
+
+## Examples
+
+### Setting the time window
+
+Set `sampleMs` at the top-level `profiler` key to set the time window for all collections. You can also override the window at the collection level inside the connection.
+
+In this example, the pings topic will be profiled for the first hour of events, and queries for the last 7 days of events.
+
+**Input:**
+```json
+{
+  "profiler": {
+    "sampleMs": 3600000
+  },
+  "connections": {
+    "kafka": {
+      "kind": "kafka",
+      "consumerConfigs": {
+        "bootstrap.servers": "localhost:9092",
+        "schema.registry.url": "http://localhost:8081"
+      },
+      "topics": [
+        {
+          "topic": "pings"
+        },
+        {
+          "topic": "queries",
+          "sampleDirection": "newest",
+          "sampleMs": 604800000
+        }
+      ]
+    }
+  }
+}
+```
+
+---
+
+## Specification
+
+### JSON schema
+
+```json
+{
+  "type": "integer",
+  "minimum": 1
+}
+```
+
+
+# profiler/timestamps.md
+
+## Commentary
+
+[Badges]
+
+If your profiled data contains timestamps, there's generally two kinds of simulations you may want to create from it. The first is to simulate more data that's faithful to the timestamps it found. In other words, Profiler should make a statistical summarization of those timestamps, and base its output ShadowTraffic configuration from that summary.
+
+Other times, though, you may want to port timestamps to the present wallclock. This is useful if your application that you're simulating data for has freshness gaurantees, or generally expects time to be near the present moment.
+
+`timestamps` controls this behavior. When set to `historical` (the default), timestamps are generated from the original data. When set to `current`, timestamps are assigned the [`now`](/functions/now) function to report the present wallclock.
+
+ShadowTraffic detects timestamps using the following heuristics:
+
+- With Avro data, if your attribute's schema is marked with logical type `timestamp-millis`, `local-timestamp-millis`, `timestamp-micros`, or `local-timestamp-micros`.
+
+- With JSON Schema, if your attribute's schema is marked with format `date`.
+
+## Examples
+
+### Setting the behavior
+
+Set `timestamps` at the top-level `profiler` key to set the behavior for all collections. You can also override the behavior at the collection level inside the connection.
+
+In this example, the transactions topic will be profiled behavior `current`, and clicks with `historical`.
+
+**Input:**
+```json
+{
+  "profiler": {
+    "profilerTimestamps": "current"
+  },
+  "connections": {
+    "kafka": {
+      "kind": "kafka",
+      "consumerConfigs": {
+        "bootstrap.servers": "localhost:9092",
+        "schema.registry.url": "http://localhost:8081"
+      },
+      "topics": [
+        {
+          "topic": "supportTickets"
+        },
+        {
+          "topic": "calls",
+          "profilerTimestamps": "historical"
+        }
+      ]
+    }
+  }
+}
+```
+
+---
+
+## Specification
+
+### JSON schema
+
+```json
+{
+  "type": "string",
+  "enum": [
+    "historical",
+    "current"
   ]
 }
 ```
