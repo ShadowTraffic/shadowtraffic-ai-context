@@ -3961,6 +3961,16 @@ See [the full library](/video-guides.mdx).
 You can subscribe to this changelog through [the RSS feed](https://docs.shadowtraffic.io/rss.xml) (external).
 
 ## What's new
+###  2.5.4
+
+Tue Dec  8 08:39:08 PST 2026
+
+### Changes
+
+- 🐛 **Fixed**: Fixes bug causing the profiler to crash on integer fields when [`timestamps`](/profiler/timestamps) is set to `current`.
+
+---
+
 ###  2.5.3
 
 Wed Dec  2 14:40:01 PST 2026
