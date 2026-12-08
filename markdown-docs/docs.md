@@ -3961,6 +3961,16 @@ See [the full library](/video-guides.mdx).
 You can subscribe to this changelog through [the RSS feed](https://docs.shadowtraffic.io/rss.xml) (external).
 
 ## What's new
+###  2.5.5
+
+Tue Dec  8 13:29:55 PST 2026
+
+### Changes
+
+- ✅ **Added**: Profiler now automatically detects [timestamps](/profiler/timestamps) from unmarked integer and string fields.
+
+---
+
 ###  2.5.4
 
 Tue Dec  8 08:39:08 PST 2026
@@ -37179,7 +37189,7 @@ Some Datafaker expressions are functions that take parameters. When there's a fi
 ```json
 {
   "_gen": "string",
-  "expr": "#{Date.birthday '2','4'}"
+  "expr": "#{Lorem.sentence '2'}"
 }
 ```
 
@@ -37189,19 +37199,19 @@ Some Datafaker expressions are functions that take parameters. When there's a fi
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2023-11-21 22:11:26.049729372",
+    "value": "Quibusdam nobis temporibus inventore neque.",
     "key": null
   },
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2024-09-16 11:12:10.129453623",
+    "value": "Numquam dolorem.",
     "key": null
   },
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2023-04-01 01:53:18.739637591",
+    "value": "Fugit voluptas recusandae.",
     "key": null
   }
 ]
@@ -41322,11 +41332,28 @@ Other times, though, you may want to port timestamps to the present wallclock. T
 
 `timestamps` controls this behavior. When set to `historical` (the default), timestamps are generated from the original data. When set to `current`, timestamps are assigned the [`now`](/functions/now) function to report the present wallclock.
 
-ShadowTraffic detects timestamps using the following heuristics:
+### Timestamp detection
 
-- With Avro data, if your attribute's schema is marked with logical type `timestamp-millis`, `local-timestamp-millis`, `timestamp-micros`, or `local-timestamp-micros`.
+One critical question to making this work is: what's a timestamp? ShadowTraffic will detect a field as a timestamp if any of the following are true:
 
-- With JSON Schema, if your attribute's schema is marked with format `date`.
+- With Avro data, if your attribute's schema is marked with logical type `date`, `timestamp-millis`, `local-timestamp-millis`, `timestamp-micros`, or `local-timestamp-micros`.
+
+- With JSON Schema, if your attribute's schema is marked with format `date` or `date-time`.
+
+- With numeric data, if all of the numbers are integers and fall between `946684800000` (2000-01-01 midnight) and `4102444800000` (2100-01-01 midnight).
+
+- With string data, if all the values are formatted with one of the following patterns (patterns conform to [`formatDateTime`](/functions/formatDateTime)):
+  - `yyyy-MM-dd'T'HH:mm:ss.SSSZZ`
+  - `yyyy-MM-dd'T'HH:mm:ssZZ`
+  - `yyyy-MM-dd'T'HH:mm:ss.SSS`
+  - `yyyy-MM-dd'T'HH:mm:ss`
+  - `yyyy-MM-dd HH:mm:ss.SSS`
+  - `yyyy-MM-dd HH:mm:ss`
+  - `yyyy-MM-dd`
+  - `MM/dd/yyyy`
+  - `dd/MM/yyyy`
+  - `EEE, dd MMM yyyy HH:mm:ss 'GMT'`
+  - `dd/MMM/yyyy:HH:mm:ss Z`
 
 ## Examples
 
