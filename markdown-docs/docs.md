@@ -37179,19 +37179,19 @@ Some Datafaker expressions are functions that take parameters. When there's a fi
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2023-11-17 22:11:26.049729372",
+    "value": "2023-11-21 22:11:26.049729372",
     "key": null
   },
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2024-09-12 11:12:10.129453623",
+    "value": "2024-09-16 11:12:10.129453623",
     "key": null
   },
   {
     "headers": null,
     "topic": "sandbox",
-    "value": "2023-03-28 01:53:18.739637591",
+    "value": "2023-04-01 01:53:18.739637591",
     "key": null
   }
 ]
@@ -41330,7 +41330,7 @@ In this example, the transactions topic will be profiled behavior `current`, and
 ```json
 {
   "profiler": {
-    "profilerTimestamps": "current"
+    "timestamps": "current"
   },
   "connections": {
     "kafka": {
@@ -41345,7 +41345,7 @@ In this example, the transactions topic will be profiled behavior `current`, and
         },
         {
           "topic": "calls",
-          "profilerTimestamps": "historical"
+          "timestamps": "historical"
         }
       ]
     }
