@@ -3961,6 +3961,16 @@ See [the full library](/video-guides.mdx).
 You can subscribe to this changelog through [the RSS feed](https://docs.shadowtraffic.io/rss.xml) (external).
 
 ## What's new
+###  2.5.6
+
+Wed Dec  9 14:18:48 PST 2026
+
+### Changes
+
+- ⚡ **Improved**: Profiler's [`timestamps`](/profiler/timestamps) parameter now generates timestamps that respect [value interdependence](/profiler/timestamps/#timestamp-interdependence) when set to `current`.
+
+---
+
 ###  2.5.5
 
 Tue Dec  8 13:29:55 PST 2026
@@ -41354,6 +41364,29 @@ One critical question to making this work is: what's a timestamp? ShadowTraffic 
   - `dd/MM/yyyy`
   - `EEE, dd MMM yyyy HH:mm:ss 'GMT'`
   - `dd/MMM/yyyy:HH:mm:ss Z`
+
+### Timestamp interdependence
+
+One quirk of generating timestamps is handling the case when there's more than one per record, and each of them relate together. This is easy to imagine. Suppose you have a record with three fields in it: `purchased_at`, `shipped_at`, and `delivered_at`. It's almost certainly the case that within each record, `purchased_at` would have the oldest timestamp, followed by `shipped_at` and then `delivered_at`.
+
+If ShadowTraffic were to generate timestamp values for those three fields independently, that relationship wouldn't be captured and visible in the data ShadowTraffic later generates.
+
+For that reason, when `timestamps` is set to `current`, Profiler infers the interdependence between multiple timestamps in the same record. Timestamp fields that tend to occur most recently will get generated with the [`now`](/functions/now) function, and all remaining timestamps will be computed using [`math`](/functions/math) with a statistical distribution subtracted from the current wallclock.
+
+To make this concrete, imagine if `delivered_at` is always the latest timestamp and `shipped_at` always trails it by two days. Profiler generates `delivered_at` with `now` and `shipped_at` like this:
+
+```js
+{
+  "_gen": "math",
+  "expr": "ts - lag",
+  "names": { "ts": { "_gen": "now" }, "lag": 172800000 },
+  "decimals": 0
+}
+```
+
+If the gap varies and wasn't always two days, `lag` would become a distribution instead of a fixed number.
+
+The same behavior will be available for `timestamps` set to `historical` in the future.
 
 ## Examples
 
