@@ -3961,6 +3961,54 @@ See [the full library](/video-guides.mdx).
 You can subscribe to this changelog through [the RSS feed](https://docs.shadowtraffic.io/rss.xml) (external).
 
 ## What's new
+###  2.5.7
+
+Thu Dec 10 10:33:40 PST 2026
+
+### Changes
+
+- 🐛 **Fixed**: Mitigates [CVE-2026-62864](https://nvd.nist.gov/vuln/detail/CVE-2026-62864).
+- 🐛 **Fixed**: Mitigates [CVE-2026-73334](https://nvd.nist.gov/vuln/detail/CVE-2026-73334).
+- 🐛 **Fixed**: Mitigates [CVE-2026-87822](https://nvd.nist.gov/vuln/detail/CVE-2026-87822).
+- 🐛 **Fixed**: Mitigates [CVE-2026-87962](https://nvd.nist.gov/vuln/detail/CVE-2026-87962).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93488](https://nvd.nist.gov/vuln/detail/CVE-2026-93488).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93491](https://nvd.nist.gov/vuln/detail/CVE-2026-93491).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93494](https://nvd.nist.gov/vuln/detail/CVE-2026-93494).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93560](https://nvd.nist.gov/vuln/detail/CVE-2026-93560).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93563](https://nvd.nist.gov/vuln/detail/CVE-2026-93563).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93564](https://nvd.nist.gov/vuln/detail/CVE-2026-93564).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93565](https://nvd.nist.gov/vuln/detail/CVE-2026-93565).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93567](https://nvd.nist.gov/vuln/detail/CVE-2026-93567).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93568](https://nvd.nist.gov/vuln/detail/CVE-2026-93568).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93569](https://nvd.nist.gov/vuln/detail/CVE-2026-93569).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93572](https://nvd.nist.gov/vuln/detail/CVE-2026-93572).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93575](https://nvd.nist.gov/vuln/detail/CVE-2026-93575).
+- 🐛 **Fixed**: Mitigates [CVE-2026-93576](https://nvd.nist.gov/vuln/detail/CVE-2026-93576).
+- 🐛 **Fixed**: Mitigates [CVE-2026-95533](https://nvd.nist.gov/vuln/detail/CVE-2026-95533).
+- 🐛 **Fixed**: Mitigates [CVE-2026-100660](https://nvd.nist.gov/vuln/detail/CVE-2026-100660).
+- 🐛 **Fixed**: Mitigates [CVE-2026-100661](https://nvd.nist.gov/vuln/detail/CVE-2026-100661).
+- 🐛 **Fixed**: Mitigates [CVE-2026-100662](https://nvd.nist.gov/vuln/detail/CVE-2026-100662).
+- 🐛 **Fixed**: Mitigates [CVE-2026-100663](https://nvd.nist.gov/vuln/detail/CVE-2026-100663).
+- 🐛 **Fixed**: Mitigates [CVE-2026-100664](https://nvd.nist.gov/vuln/detail/CVE-2026-100664).
+- 🐛 **Fixed**: Mitigates [CVE-2026-100665](https://nvd.nist.gov/vuln/detail/CVE-2026-100665).
+- 🐛 **Fixed**: Mitigates [CVE-2026-104016](https://nvd.nist.gov/vuln/detail/CVE-2026-104016).
+- 🐛 **Fixed**: Mitigates [CVE-2026-104895](https://nvd.nist.gov/vuln/detail/CVE-2026-104895).
+- 🐛 **Fixed**: Mitigates [CVE-2026-106554](https://nvd.nist.gov/vuln/detail/CVE-2026-106554).
+- 🐛 **Fixed**: Mitigates [CVE-2026-113602](https://nvd.nist.gov/vuln/detail/CVE-2026-113602).
+- 🐛 **Fixed**: Mitigates [CVE-2026-116539](https://nvd.nist.gov/vuln/detail/CVE-2026-116539).
+- 🐛 **Fixed**: Mitigates [CVE-2026-116541](https://nvd.nist.gov/vuln/detail/CVE-2026-116541).
+- 🐛 **Fixed**: Mitigates [CVE-2026-116542](https://nvd.nist.gov/vuln/detail/CVE-2026-116542).
+- 🐛 **Fixed**: Mitigates [CVE-2026-119078](https://nvd.nist.gov/vuln/detail/CVE-2026-119078).
+- 🐛 **Fixed**: Mitigates [CVE-2026-142440](https://nvd.nist.gov/vuln/detail/CVE-2026-142440).
+- 🐛 **Fixed**: Mitigates [CVE-2026-142441](https://nvd.nist.gov/vuln/detail/CVE-2026-142441).
+- 🐛 **Fixed**: Mitigates [CVE-2026-142443](https://nvd.nist.gov/vuln/detail/CVE-2026-142443).
+- 🐛 **Fixed**: Mitigates [CVE-2026-142444](https://nvd.nist.gov/vuln/detail/CVE-2026-142444).
+- 🐛 **Fixed**: Mitigates [CVE-2026-142445](https://nvd.nist.gov/vuln/detail/CVE-2026-142445).
+- 🐛 **Fixed**: Mitigates [CVE-2026-142449](https://nvd.nist.gov/vuln/detail/CVE-2026-142449).
+- 🐛 **Fixed**: Mitigates [CVE-2026-142456](https://nvd.nist.gov/vuln/detail/CVE-2026-142456).
+
+---
+
 ###  2.5.6
 
 Wed Dec  9 14:18:48 PST 2026
